@@ -8,7 +8,10 @@ section** so the run has something to report.
 obsidian-wiki lint-plus examples/plus/vault --report /tmp/example-todo.md
 ```
 
-Expected: `合计：1 条` — `C14` says the project page has no 风险表 section. Add
+Expected: `合计：1 条` — `C14` says the project page has no 风险表 section.
+
+Fixing it takes two edits, because a table body row is a claim: the moment you
+write it, `B8` wants a ledger row for it. Add
 
 ```markdown
 ## 风险表
@@ -18,7 +21,15 @@ Expected: `合计：1 条` — `C14` says the project page has no 风险表 sect
 | 模板被抄 | 收入下降 |
 ```
 
-to `vault/项目/示例项目.md` and the run exits 0.
+to `vault/项目/示例项目.md`, and add this row to `vault/逐条.csv`:
+
+```csv
+示例项目,16,模板被抄会让收入下降。,https://example.com/demo,2026-11-29,原页快照/example.com/demo.json,A report template shop for indie developers.
+```
+
+`16` is the line this row lands on in the shipped page, in the same numbering
+the existing rows use. Re-run: `合计：0 条`, exit 0. Add only the section and
+skip the ledger row, and `B8` names line 16 — that pair is the whole point.
 
 What is here:
 
