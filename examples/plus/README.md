@@ -39,6 +39,8 @@ What is here:
 | `vault/.obsidian-wiki-plus.yaml` | the config, commented line by line; graph checks and date checks are off because three pages cannot exercise them |
 | `vault/逐条.csv` | the source ledger: one row per fact-bearing line of the pages |
 | `vault/原页快照/example.com/demo.json` | the snapshot those rows quote from (invented content) |
+| `vault/关联页面.base` | an attachment, not a page: `[[关联页面.base]]` links to a real file, so A4 does not call it missing |
+| `vault/模板/知识库页面模板.md` | a page the config excludes: it is skipped, not absent, so linking it is not a dead link |
 
 The ledger's line numbers point at real lines in the pages, so editing a page
 means editing the ledger — which is exactly what B8 catches when you forget.

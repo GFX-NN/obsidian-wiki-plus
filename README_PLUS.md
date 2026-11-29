@@ -267,14 +267,13 @@ obsidian-wiki lint-plus examples/plus/vault --report /tmp/todo.md
 * **Graph checks are O(n²)-ish for D22** and skip themselves above 3000 pages.
 * Nothing here does semantic analysis. Two pages that contradict each other are
   not detected — that is still a human (or an agent) reading the pages.
-* **`server.json` (the MCP registry manifest) still names upstream's PyPI package.**
-  A fork that renames its distribution cannot satisfy
-  `tests/test_deploy_templates.py::test_registry_packages_point_at_what_we_publish`
-  without editing that manifest. This fork leaves it alone on purpose: the
-  manifest carries upstream's registry name (`io.github.Ar9av/obsidian-wiki`) and
-  image, so pointing its PyPI entry at an unpublished `obsidian-wiki-plus` would be
-  a false claim in a deployment manifest. Whoever publishes this fork changes it
-  in the same commit that publishes, and that one test goes green.
+* **`server.json`'s PyPI entry names this fork's distribution.** The registry test
+  (`tests/test_deploy_templates.py::test_registry_packages_point_at_what_we_publish`)
+  requires the manifest to name what `pyproject.toml` builds, so the PyPI entry is
+  `obsidian-wiki-plus`. The server name and the container image stay upstream's
+  (`io.github.Ar9av/obsidian-wiki`, `ghcr.io/ar9av/obsidian-wiki`): those are registry
+  identities you claim by publishing, not by editing a file. Until the fork is on
+  PyPI, `uvx obsidian-wiki-plus` does not resolve — install from the checkout.
 
 ## Credits and licence
 

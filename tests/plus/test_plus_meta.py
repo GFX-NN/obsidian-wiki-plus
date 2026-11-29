@@ -65,3 +65,23 @@ def test_a6_exclude_glob_that_matches_nothing(tmp_path) -> None:
     assert findings(good, "A6", {"exclude": ["模板/**"]}) == []
     bad = make_vault(tmp_path, {"a.md": "y\n"}, name="bad")
     assert len(findings(bad, "A6", {"exclude": ["没有这个/**"]})) == 1
+
+
+def test_a4_attachment_and_excluded_page_are_not_stale_entries(tmp_path) -> None:
+    """A `.base` file and an excluded page exist; only a truly absent name is stale.
+
+    Exclude tells a run which pages to lint, not which pages exist, so a link to
+    a template skipped on purpose is not a broken entry.
+    """
+    config = {"exclude": ["模板/**"], "checks": {"A4": {"pages": ["目录.md"], "scope": ["**/*.md"]}}}
+    files = {
+        "目录.md": "- [[看板.base]]\n- [[模板/知识库页面模板]]\n- [[a]]\n",
+        "看板.base": "{}\n",
+        "模板/知识库页面模板.md": "模板正文\n",
+        "a.md": "x\n",
+    }
+    good = make_vault(tmp_path, files, name="good")
+    assert findings(good, "A4", config) == []
+    # Red: the same entry is stale once the file behind it is really gone.
+    bad = make_vault(tmp_path, {"目录.md": "- [[模板/知识库页面模板]]\n- [[a]]\n", "a.md": "x\n"}, name="bad")
+    assert any("不存在的页：模板/知识库页面模板" in item.message for item in findings(bad, "A4", config))

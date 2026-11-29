@@ -118,6 +118,8 @@ def check_a4(ctx: CheckContext) -> list[Finding]:
     for page in index_pages:
         for link in page.links:
             matches = ctx.vault.resolve(link.target, page)
+            if not matches and ctx.vault.exists(link.target, page):
+                continue  # an excluded page or an attachment is not a stale entry
             if not matches:
                 out.append(
                     ctx.finding(

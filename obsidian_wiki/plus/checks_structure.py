@@ -134,7 +134,7 @@ def check_c16(ctx: CheckContext) -> list[Finding]:
                     )
                     continue
                 for target in targets:
-                    if ctx.vault.resolve(target.strip(), page):
+                    if ctx.vault.exists(target.strip(), page):
                         continue
                     out.append(
                         ctx.finding(

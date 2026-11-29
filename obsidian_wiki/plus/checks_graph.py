@@ -187,7 +187,7 @@ def check_d21(ctx: CheckContext) -> list[Finding]:
         for link in page.links:
             if not link.target:
                 continue
-            if ctx.vault.resolve(link.target, page):
+            if ctx.vault.exists(link.target, page):
                 continue
             missing.setdefault(link.target.strip(), set()).add(page.rel)
     out: list[Finding] = []

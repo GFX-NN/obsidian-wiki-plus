@@ -188,11 +188,17 @@ class Vault:
         self.pages: list[Page] = []
         #: Rels dropped by the exclude globs — A6 reports globs that match none.
         self.excluded: list[str] = []
+        #: Every file in the vault (vault-relative): attachments and excluded
+        #: pages included. Exclude means "do not lint this page", not "this page
+        #: is absent", and `[[x.base]]` links to a real file.
+        self._file_keys: set[str] = set()
+        self._file_names: dict[str, list[str]] = {}
         self._by_key: dict[str, list[Page]] = {}
         self._by_name: dict[str, list[Page]] = {}
         self._load()
 
     def _load(self) -> None:
+        self._index_files()
         for path in iter_md(self.root):
             rel = path.relative_to(self.root).as_posix()
             if plus_config.glob_match(rel, self.exclude):
@@ -247,6 +253,45 @@ class Vault:
                 return same + [item for item in candidates if item not in same]
         return list(candidates)
 
+    def _index_files(self) -> None:
+        """Every file under the root, whatever its extension."""
+        for path in sorted(self.root.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(self.root).as_posix()
+            if rel.split("/", 1)[0].startswith("."):
+                continue  # .obsidian / .git / .trash are not vault content
+            low = rel.lower()
+            self._file_keys.add(low)
+            name = low.rsplit("/", 1)[-1]
+            if name.endswith(".md"):
+                self._file_keys.add(low[:-3])
+                name = name[:-3]
+            self._file_names.setdefault(name, []).append(rel)
+
+    def exists(self, target: str, from_page: Page | None = None) -> bool:
+        """Does anything in the vault answer this link?
+
+        `resolve` answers "which page", and an excluded page is not one of them,
+        so a link to `模板/x` looked broken although the page is right there. A
+        link is not dead because its target is excluded, and `[[x.base]]` is a
+        link to a real file: existence is a question about the vault, not about
+        the set of pages this run checks.
+        """
+        if self.resolve(target, from_page):
+            return True
+        raw = target.strip().strip("/").replace("\\", "/")
+        if not raw:
+            return False
+        low = raw.lower()
+        keys = [low, low[:-3]] if low.endswith(".md") else [low]
+        folder = from_page.rel.rsplit("/", 1)[0].lower() if from_page and "/" in from_page.rel else ""
+        for key in keys:
+            if key in self._file_keys or (folder and f"{folder}/{key}" in self._file_keys):
+                return True
+            if key.rsplit("/", 1)[-1] in self._file_names:
+                return True
+        return False
     def outbound(self) -> dict[str, set[str]]:
         """page rel -> rels it links to (existing pages only, no self links)."""
         graph: dict[str, set[str]] = {page.rel: set() for page in self.pages}

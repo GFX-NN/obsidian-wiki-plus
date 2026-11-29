@@ -76,3 +76,14 @@ def test_d22_should_be_linked_suggestions(tmp_path) -> None:
         name="good",
     )
     assert findings(good, "D22") == []
+
+
+def test_d21_link_to_attachment_or_excluded_page_is_not_missing(tmp_path) -> None:
+    """`[[x.base]]` points at a real file, and an excluded page still exists."""
+    pages = {"a.md": "[[看板.base]]\n", "b.md": "[[看板.base]]\n", "c.md": "[[看板.base]]\n"}
+    config = {"exclude": ["模板/**"]}
+    good = make_vault(tmp_path, {**pages, "看板.base": "{}\n", "模板/t.md": "模板\n"}, name="good")
+    assert findings(good, "D21", config) == []
+    # Red: with the file gone the same three links do report a missing page.
+    gone = make_vault(tmp_path, pages, name="gone")
+    assert any("看板.base" in item.message for item in findings(gone, "D21", config))

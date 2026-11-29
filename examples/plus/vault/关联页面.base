@@ -1,0 +1,4 @@
+{
+  "note": "样例用的假 .base 文件：Obsidian 的 Bases 视图不是 .md 页，但链接指向它时它是真实存在的文件。",
+  "views": [{ "name": "关联页面", "type": "table" }]
+}
