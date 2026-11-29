@@ -1,0 +1,59 @@
+# 最小样例的配置：每一条都能开关，注释就是说明。
+# 跑法（在仓库根目录）：
+#   obsidian-wiki lint-plus examples/plus/vault --report /tmp/example-todo.md
+
+version: 1
+
+# 目录页要覆盖哪些页；模板、归档这种文件夹可以 --exclude 掉
+checks:
+  A4:
+    pages: [目录.md]
+    scope: ["平台/**", "项目/**"]
+
+  A1:
+    required: [type, summary]
+    map:
+      title: summary
+      category: type
+
+  # 逐条表 + 快照，乙组全靠这两行
+  B7:
+    maxQuoteChars: 300
+    headTailWindow: 200
+  B8:
+    skipSections: [出处]
+    skipPages: [目录.md]
+  B9:
+    globs: ["原页快照/**/*.json"]
+
+  # 按页面类型要有的段落和取值
+  C14:
+    typeField: type
+    sections:
+      平台: [结算, 注册要求, 社区评价]
+      项目: [一句话, 风险表]
+  C15:
+    enums:
+      状态: [在拆, 在验证, 在做, 放弃]
+      门槛: [新手友好, 中等, 高要求, 还判不了]
+
+  # 图谱和核验日期这类规矩要一个真库才有意义，样例里先关掉
+  D18:
+    enabled: false
+  D19:
+    enabled: false
+  D20:
+    enabled: false
+  D21:
+    enabled: false
+  D22:
+    enabled: false
+  E27:
+    enabled: false
+  E30:
+    enabled: false
+  E29:
+    enabled: false
+
+tables:
+  globs: [逐条.csv]

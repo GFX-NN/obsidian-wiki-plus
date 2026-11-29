@@ -1,3 +1,6 @@
+> **增强分支（obsidian-wiki-plus）**：这是 [obsidian-wiki](https://github.com/Ar9av/obsidian-wiki) 的增强分叉，新加的 `lint-plus`、`infer-schema` 见 [README_PLUS.md](./README_PLUS.md)，中文说明 [README_PLUS_zh.md](./README_PLUS_zh.md)。
+> **Enhancement branch**: this fork adds `lint-plus` and `infer-schema`; see [README_PLUS.md](./README_PLUS.md) (English) and [README_PLUS_zh.md](./README_PLUS_zh.md) (中文).
+
 <h1 align="center">obsidian-wiki</h1>
 <!-- mcp-name: io.github.Ar9av/obsidian-wiki -->
 

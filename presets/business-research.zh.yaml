@@ -1,0 +1,108 @@
+# obsidian-wiki-plus 预置：business-research.zh（中文页名版）
+#
+# 和 business-research.yaml 一一对应，只是页面名和取值用中文。
+# 装法：
+#   obsidian-wiki lint-plus <库> --preset business-research.zh
+#   obsidian-wiki lint-plus <库> --preset business-research.zh --config 自己的.yaml
+#
+# 每条规则的参照（只借「页面上必须有什么」，不搬它们的 AI 分析代码）：
+#   · 一句话、商业模式九格、收入公式、最要命的假设（写成可判对错的一句话）、
+#     成功标准、最小实验、放弃条件、风险表
+#       FounderOS       https://github.com/DoTheWorkNow/FounderOS
+#                       「Separate facts, judgments, and hypotheses」「Run validation
+#                        experiments with explicit success criteria」
+#       vc-teardown     https://github.com/zszendro/vc-teardown
+#                       「It names the cheapest test. The experiment that de-risks the
+#                        biggest assumption」
+#       venture-studio-os https://github.com/heliogil/venture-studio-os
+#                       「Kill criteria — what gets archived」
+#       YJPL 画布模板    lean-canvas-for-obsidian / business-model-canvas-for-obsidian
+#                       每格一个文件；这里只要求页里有对应段落
+#   · 平台页的结算、注册要求、门槛分级、社区评价
+#       上面几份 + 本项目的平台页规矩（结算要统一换算一种货币并写汇率日期）
+#   · 对标网站页的谁做的、站群关系、流量、怎么赚钱、技术、风险、出处
+#       market-map-builder https://github.com/DanielIbraev/market-map-builder
+#                       「each figure cites its source URL, and every note carries a
+#                        `last_verified` date surfaced in the hub table」
+#   · 页顶字段按页面类型定取值（门槛、状态只准几个值）
+#       mdelobelle/fileclass 「a Book type where author must be a link to a Person note,
+#                        status is one of Reading / Read / Abandoned」
+#   · 双向关系（同类要互相写）
+#       本项目 11-29 定的关系属性规矩
+
+version: 1
+
+checks:
+  A1:
+    required: [type, summary]
+    map:
+      title: summary
+      category: type
+
+  C14:
+    typeField: type
+    sections:
+      项目:
+        - 一句话
+        - 商业模式九格
+        - 收入公式
+        - 最要命的假设
+        - 成功标准
+        - 最小实验
+        - 放弃条件
+        - 风险表
+      平台:
+        - 结算
+        - 注册要求
+        - 门槛分级
+        - 社区评价
+        - 香港、大陆收款
+      对标网站:
+        - 谁做的
+        - 站群关系
+        - 流量
+        - 怎么赚钱
+        - 技术
+        - 风险
+        - 出处
+
+  C15:
+    enums:
+      状态: [在拆, 在验证, 在做, 放弃]
+      门槛: [新手友好, 中等, 高要求, 还判不了]
+    conditionals:
+      放弃:
+        sections: [放弃条件]
+      还判不了:
+        sections: [查过的地方]
+
+  C16:
+    fields: [项目, 流量, 同类, 带动, 依赖]
+
+  C17:
+    fields: [复查]
+
+  B10:
+    words: [最, 适合, 关键, 建议, 推荐, 应该, 最好]
+
+  B12:
+    heading: 出处
+    levels: [官方, 一手, 二手, 社区]
+
+  B13:
+    keywords: [佣金, 分成, 提现, 结算, 美元, $, '%']
+    labels: [已核实, 官方说法, 二手说法, 社区说法]
+
+  E26:
+    fields: [同类]
+
+  E27:
+    days: 365
+    field: updated
+
+  E30:
+    field: 最后核验
+    days: 180
+
+  E29:
+    enabled: false

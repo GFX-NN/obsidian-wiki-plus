@@ -3,9 +3,9 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "obsidian-wiki"
+name = "obsidian-wiki-plus"
 dynamic = ["version"]
-description = "A skill-based framework for building and maintaining an AI-maintained Obsidian knowledge base (Karpathy's LLM Wiki pattern) across any AI coding agent."
+description = "obsidian-wiki plus configurable lint: field mapping, source-ledger verification (quote/snapshot/number checks), per-type page rules, graph health, and infer-schema. Community enhancement of Ar9av/obsidian-wiki; see README_PLUS.md."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"

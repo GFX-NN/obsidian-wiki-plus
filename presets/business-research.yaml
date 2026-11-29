@@ -1,0 +1,105 @@
+# obsidian-wiki-plus preset: business-research（英文版，用英文页面名）
+#
+# 一份「人和 AI 一起拆商业项目」的库该有的规矩。装法：
+#   obsidian-wiki lint-plus <库> --preset business-research
+#   obsidian-wiki lint-plus <库> --preset business-research --config 自己的.yaml   # 自己的配置盖过预置
+#
+# 每条规则的参照（只借页面上必须有什么，不搬它们的 AI 分析代码）：
+#   · 一句话、最要命的假设写成可判对错的一句、成功标准、最小实验
+#       FounderOS — https://github.com/DoTheWorkNow/FounderOS
+#       （「Separate facts, judgments, and hypotheses」「Run validation experiments with
+#         explicit success criteria」）
+#   · 最便宜的验证、风险表
+#       vc-teardown — https://github.com/zszendro/vc-teardown
+#       （「It names the cheapest test. The experiment that de-risks the biggest assumption」）
+#   · 放弃条件、阶段关卡
+#       venture-studio-os — https://github.com/heliogil/venture-studio-os
+#       （目录「Kill criteria — what gets archived」）
+#   · 商业模式九格 / 精益画布
+#       YJPL/lean-canvas-for-obsidian、YJPL/business-model-canvas-for-obsidian
+#       （每格一个文件；这里只要求页里有对应段落）
+#   · 出处：每句带网址、抓取日期、等级，页面带最后核验日期
+#       market-map-builder — https://github.com/DanielIbraev/market-map-builder
+#       （「each figure cites its source URL, and every note carries a `last_verified` date」）
+#   · 页顶字段按类型定取值（fileClass 那套）
+#       mdelobelle/fileclass — 「a Book type where author must be a link to a Person note,
+#         status is one of Reading / Read / Abandoned」
+#
+# 英文与中文两份（business-research.zh.yaml）规则一一对应，只有页面名不同。
+
+version: 1
+
+checks:
+  A1:
+    required: [type, summary]
+    map:
+      title: summary
+      category: type
+
+  C14:
+    typeField: type
+    sections:
+      project:
+        - One-liner
+        - Business model (nine blocks)
+        - Revenue formula
+        - Most dangerous assumption
+        - Success criteria
+        - Minimum experiment
+        - Abandon criteria
+        - Risk table
+      platform:
+        - Settlement
+        - Signup requirements
+        - Bar to entry
+        - Community verdict
+      competitor:
+        - Who runs it
+        - Site network
+        - Traffic
+        - How it makes money
+        - Technology
+        - Risks
+        - Sources
+
+  C15:
+    enums:
+      status: [Exploring, Validating, Building, Abandoned]
+      barrier: [Beginner friendly, Medium, High, Undecided]
+    conditionals:
+      Abandoned:
+        sections: [Abandon criteria]
+      Undecided:
+        sections: [What was checked]
+
+  C16:
+    fields: [project, peers, traffic, drives, depends-on]
+
+  C17:
+    fields: [review-by]
+
+  B10:
+    words: [best, key, should, recommend, ideal, obviously]
+
+  B12:
+    heading: Sources
+    levels: [official, primary, secondary, community]
+
+  B13:
+    keywords: [commission, revenue share, payout, settlement, USD, $, '%']
+    labels: [verified, official, second-hand, community]
+
+  E26:
+    fields: [peers]
+
+  E27:
+    days: 365
+    field: updated
+
+  E30:
+    field: last-verified
+    days: 180
+
+  # 联网查死链默认关；要查加 --check-urls 或把 enabled 改 true。
+  E29:
+    enabled: false

@@ -3999,6 +3999,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     lt.set_defaults(func=cmd_lint)
 
+    # obsidian-wiki-plus: `lint-plus` and `infer-schema` are registered from
+    # obsidian_wiki/plus/, so this block stays the only change upstream here.
+    from obsidian_wiki.plus.cli import register_plus_commands
+
+    register_plus_commands(sub)
+
     co = sub.add_parser(
         "costs",
         help="cost per job: record what an agent run spent, report spend vs. output per job",
