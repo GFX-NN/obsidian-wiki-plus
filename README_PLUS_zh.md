@@ -188,6 +188,9 @@ C14 项目/示例项目.md:1  type: 项目 的页缺「风险表」这一段
 
 ---
 
+**它不做什么**：只读，**不改你的页面**，要修自己改；不做语义判断（两页互相矛盾它看不
+出来）；联网只用在 `--check-urls`（E29），而且默认关。
+
 ## 五、常见报错和怎么办
 
 **`ERROR: Could not find a version that satisfies the requirement obsidian-wiki-plus (from versions: none)`**
@@ -237,16 +240,7 @@ C14 项目/示例项目.md:1  type: 项目 的页缺「风险表」这一段
 **跑出来 0 条，是不是没生效**
 先看表头那行「跑：N 项　跳过：M 项」。如果你用 `--only` 或配置里关掉了大半，数字会很小。
 再故意加一条错的内容试一次，确认检查本身是活的。
-
----
-
-## 六、它不做什么
-
-- 只读，**不改你的页面**。要修自己改。
-- 不做语义判断：两页互相矛盾它看不出来。
-- 联网只用在 `--check-urls`（E29），而且默认关。
-
-## 七、致谢
+## 六、致谢
 
 原版 obsidian-wiki 是 Ar9av 的（MIT）。这个分支另外参照了几个 MIT 项目，逐条写在
 [THIRD_PARTY.md](THIRD_PARTY.md) 和每个检查模块的文件头里：claude-obsidian 的

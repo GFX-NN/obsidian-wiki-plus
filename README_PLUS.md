@@ -395,14 +395,19 @@ The messages below are the real ones; each line says what to do.
   `obsidian-wiki-plus`. The server name and the container image stay upstream's
   (`io.github.Ar9av/obsidian-wiki`, `ghcr.io/ar9av/obsidian-wiki`): those are registry
   identities you claim by publishing, not by editing a file. Until the fork is on
-  PyPI, `uvx obsidian-wiki-plus` does not resolve — install from the checkout.
+  PyPI, `uvx obsidian-wiki-plus` does not resolve — install from git
+  (`pip install "git+https://github.com/GFX-NN/obsidian-wiki-plus.git"`).
 
 ## Credits and licence
 
-MIT, same as upstream: see [LICENSE](LICENSE). This fork keeps upstream's code
-untouched apart from `obsidian_wiki/cli.py` (one registration block) and
-`pyproject.toml` (name and description), so `git merge upstream/main` stays
-boring. Ideas adapted from other MIT projects are named in
+MIT, same as upstream: see [LICENSE](LICENSE). This fork edits four upstream files,
+each in one small place, so `git merge upstream/main` stays boring:
+`obsidian_wiki/cli.py` (the `lint-plus`/`infer-schema` registration block),
+`pyproject.toml` (package name, version source), `obsidian_wiki/__init__.py` (the
+metadata lookup asked for upstream's distribution name, which made every git install
+print `0.0.0+dev`) and `obsidian_wiki/update_check.py` (it announced upstream's PyPI
+release and told a plus install to run `pipx upgrade obsidian-wiki`). Everything else
+is new code under `obsidian_wiki/plus/`. Ideas adapted from other MIT projects are named in
 [THIRD_PARTY.md](THIRD_PARTY.md) and at the top of each check module.
 
 Thanks to Ar9av for obsidian-wiki, and to the projects listed above for showing
