@@ -1,4 +1,6 @@
 # Obsidian Wiki — Agent Context
+> **This checkout is the `plus` fork.** The configurable linter (`lint-plus`, `infer-schema`), its rules and its agent instructions are in [AGENTS_PLUS.md](AGENTS_PLUS.md) and [skills/obsidian-wiki-plus/SKILL.md](skills/obsidian-wiki-plus/SKILL.md); everything below is upstream's agent context and still applies.
+
 
 A **skill-based framework** for building and maintaining an Obsidian knowledge base. No scripts or dependencies — everything is markdown instructions that you execute directly.
 

@@ -34,22 +34,73 @@ is no check that cannot be configured away.
 
 ## Install
 
-```bash
-pip install obsidian-wiki-plus            # or: uv pip install obsidian-wiki-plus
-# from a checkout:
-git clone https://github.com/<you>/obsidian-wiki-plus && cd obsidian-wiki-plus
-uv venv && uv pip install -e .
+The wheel is **not on PyPI**: `pip install obsidian-wiki-plus` fails with
+`ERROR: Could not find a version that satisfies the requirement obsidian-wiki-plus (from versions: none)`.
+It is installed from git.
+
+### Windows, step by step
+
+0. Python 3.9+ (tick **Add python.exe to PATH** in the installer) and [Git for Windows](https://git-scm.com/download/win).
+   Check both in a fresh PowerShell: `python --version` and `git --version` each print a version.
+1. Give it its own environment, so nothing global is touched:
+
+   ```powershell
+   python -m venv "$env:USERPROFILE\obsidian-wiki-plus"
+   ```
+
+   Success looks like returning to the prompt with no red text.
+2. Install it **into that environment**:
+
+   ```powershell
+   & "$env:USERPROFILE\obsidian-wiki-plus\Scripts\python.exe" -m pip install "git+https://github.com/GFX-NN/obsidian-wiki-plus.git"
+   ```
+
+   Success looks like:
+
+   ```
+   Successfully built obsidian-wiki-plus
+   Successfully installed obsidian-wiki-plus-2026.11.9
+   ```
+3. Verify:
+
+   ```powershell
+   & "$env:USERPROFILE\obsidian-wiki-plus\Scripts\obsidian-wiki.exe" --version
+   ```
+
+   Success looks like `obsidian-wiki 2026.11.9`. The version comes from
+   `obsidian_wiki/_version.py`, not from git tags, so a git install reports the release
+   it was built from instead of `0.0.0+dev`.
+
+**uv instead of pip**, same result (`+ obsidian-wiki-plus==2026.11.9`):
+
+```powershell
+uv venv "$env:USERPROFILE\obsidian-wiki-plus"
+uv pip install --python "$env:USERPROFILE\obsidian-wiki-plus\Scripts\python.exe" "git+https://github.com/GFX-NN/obsidian-wiki-plus.git"
 ```
 
-The console script is still `obsidian-wiki` (same as upstream) — the new commands
-are subcommands of it. The core wheel has **no runtime dependencies**: PyYAML is
-used when it happens to be installed, otherwise a built-in loader reads the same
-config file.
+**From a checkout** (for working on the code): `git clone https://github.com/GFX-NN/obsidian-wiki-plus && cd obsidian-wiki-plus && uv venv && uv pip install -e .`.
+
+The console script is still `obsidian-wiki` (same as upstream) — the new commands are
+subcommands of it. The core wheel has **no runtime dependencies**: PyYAML is used when it
+happens to be installed, otherwise a built-in loader reads the same config file.
 
 ```bash
 obsidian-wiki lint-plus --help
 obsidian-wiki infer-schema --help
 ```
+
+## Updates
+
+```powershell
+& "$env:USERPROFILE\obsidian-wiki-plus\Scripts\python.exe" -m pip install -U "git+https://github.com/GFX-NN/obsidian-wiki-plus.git"
+```
+
+At most once a day the CLI prints one line if `GFX-NN/obsidian-wiki-plus` has published a
+newer release, and that line only ever suggests the command above. It used to ask PyPI
+about upstream's `obsidian-wiki` and suggest `pipx upgrade obsidian-wiki`, which installs
+*the original package over this one* — the plus build would silently disappear. A dev
+build (`0.0.0+dev`, `0.1.dev449+g63750db`) gets no notice at all, because there is no
+release to compare it against. `OBSIDIAN_WIKI_NO_UPDATE_CHECK=1` switches the check off.
 
 ## Quick start
 
@@ -67,6 +118,47 @@ obsidian-wiki infer-schema <vault> --out my-config.yaml
 It reads the pages that already exist and proposes the fields most of each type
 carries, the value sets that look closed, and the sections most pages have. It
 only prints (or writes outside the vault); it never edits your pages.
+
+## Reading the result
+
+The terminal prints counts and then the details; nothing is summarised away.
+
+```
+obsidian-wiki-plus lint-plus  库：D:\my-vault
+页数：3　跑：22 项　跳过：8 项　用时：0.02s
+
+项  组  检查项                                  条数
+----------------------------------------------------------
+A1  甲  必须字段（字段名可映射）                0
+...
+C14 丙  按页面类型必须有的段落                  1
+----------------------------------------------------------
+合计：1 条
+
+--- 明细（每项最多 10 条，全量用 --report 出 Markdown）---
+C14 项目/示例项目.md:1  type: 项目 的页缺「风险表」这一段
+```
+
+* A count of `0` means "checked, nothing found". The `跳过` line names the checks that did not run at all (`--only`, `--skip`, `enabled: false`, or E29 without `--check-urls`).
+* Every detail line names the file, the line number, what is wrong, and what to change.
+* `--report <path>` writes the same thing as a Markdown table (page, line, check, the offending text, how to fix) for you to work through.
+
+Which findings are work and which are advice:
+
+| Group | In plain words | Treat as |
+|---|---|---|
+| 甲 A1–A6 | missing frontmatter, ambiguous links, empty sections, a stale index page, anchors that do not exist | **fix** |
+| 乙 B7–B13 | every fact-bearing line has a ledger row, every row has a snapshot and a verbatim quote, the numbers in the sentence appear in the quote, judgement words are marked | **fix** — this is the provenance ledger |
+| 丙 C14–C17 | the sections each page type must have, closed value sets, relation fields that are real links, review dates that have come due | **fix** |
+| 丁 D18–D22 | graph health: too few outbound links, islands, single-link bridges, names that should be pages | **fix**, except D22 |
+| 戊 E23–E30 | fileClass/JSON Schema agreement, frontmatter drift, one-sided relations, stale pages, secrets, dead URLs, verification records | **fix**; E29 stays off by default |
+
+Two exceptions worth memorising:
+
+* **D22 "should link" is a suggestion, not an error.** It never makes the exit code non-zero.
+* **E29 (dead external URLs) is off by default** because it needs the network; a timeout is reported as *unknown*, never as a dead link.
+
+For a program, add `--json` (`--pretty` to indent). The fields that matter: `total`, `counts` (per check), `allowed_counts`, `findings[]` with `check` / `group` / `title` / `page` / `line` / `target` / `message` / `snippet` / `fix`, plus `checks_run` and `checks_skipped`.
 
 ## Config
 
@@ -248,6 +340,36 @@ and a snapshot, and one deliberately missing section:
 ```bash
 obsidian-wiki lint-plus examples/plus/vault --report /tmp/todo.md
 ```
+
+## Common errors
+
+The messages below are the real ones; each line says what to do.
+
+**`ERROR: Could not find a version that satisfies the requirement obsidian-wiki-plus (from versions: none)`** — you asked PyPI for a package that was never published there. Install from git: `pip install "git+https://github.com/GFX-NN/obsidian-wiki-plus.git"`.
+
+**`obsidian-wiki 2026.11.9 is installed but setup has never been run.`** — a fresh install says this once, because upstream's `setup` has not run. `lint-plus` does not need `setup`; ignore it.
+
+**`error: config: unknown check id(s): B14`** — a rule names a check that does not exist. The ids are exactly A1–A6, B7–B13, C14–C17, D18–D22, E23–E30.
+
+**`error: config: allowlist entry 'X' does not start with a check id`** — an allowlist line must be `A2`, `A2:目录.md` or `A2:目录.md:12`.
+
+**`error: 拒绝写：--report 指向库里面`** — the report path resolved inside the vault. Point it outside.
+
+**`error: config not found: …`** — `--config` names a file that is not there; either fix the path or drop the flag and put `.obsidian-wiki-plus.yaml` at the vault root.
+
+**`逐条表缺列：原文摘句`** — the ledger's header does not carry the column the rules expect. Rename the mapping under `tables.columns`.
+
+**`快照文件不存在：…`** — a snapshot path is not found relative to the vault root or `tables.roots`.
+
+**`原文没有这段：摘句在快照正文里找不到`** — the quote must be one unbroken run of the snapshot, character for character (whitespace is the only thing normalised). A typo you fixed in the quote is reported on purpose.
+
+**B10 reports judgement words everywhere** — mark those lines `推断`, delete the words from `checks.B10.words`, or switch B10 off with `enabled: false`.
+
+**B8 reports lines that need no source** — add nav/index pages to `checks.B8.skipPages`, line prefixes to `checks.B8.excludePrefixes`, section titles to `checks.B8.skipSections`.
+
+**No findings at all, did it run?** — read the header line `跑：N 项　跳过：M 项`; `--only` and `enabled: false` shrink the run. Add one deliberate mistake and re-run to prove the check is alive.
+
+**Chinese output is mojibake** — run `chcp 65001` first, or turn on Windows' "Beta: Use Unicode UTF-8 for worldwide language support". The files are read and written as UTF-8.
 
 ## Known limits
 

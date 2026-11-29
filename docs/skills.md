@@ -68,6 +68,7 @@ These two build a retrieval index over your raw agent sessions. They write a sid
 |---|---|---|
 | `wiki-status` | What's ingested, what's pending, the delta — plus vault-shape insights (hubs, bridges, clusters), an equilibrium check across the maintenance skills, and a costs mode: spend and pages produced per recurring job, flagging jobs that cost money and produce nothing | `/wiki-status` |
 | `wiki-lint` | Find broken links, orphans, stale content, contradictions, missing frontmatter | `/wiki-lint` |
+| `obsidian-wiki-plus` | This fork's configurable linter: `lint-plus` runs 30 checks against the vault's own YAML rules (field mapping, source-ledger quotes and snapshots, per-type sections, graph health), `infer-schema` drafts those rules. Read-only, and it says which findings an agent may fix and which need a person | `/obsidian-wiki-plus` |
 | `wiki-dedup` | Identity resolution — merge pages covering the same concept under different names | `/wiki-dedup` |
 | `cross-linker` | Auto-discover unlinked mentions and weave them into the graph with `[[wikilinks]]` | `/cross-linker` |
 | `tag-taxonomy` | Enforce a consistent tag vocabulary across every page | `/tag-taxonomy` |
