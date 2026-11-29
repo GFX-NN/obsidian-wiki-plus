@@ -17,10 +17,25 @@ Three faces onto the same vault:
 
 from importlib.metadata import PackageNotFoundError, version
 
-try:
-    __version__ = version("obsidian-wiki")
-except PackageNotFoundError:  # running from a source tree without an install
-    __version__ = "0.0.0+dev"
+
+def _installed_version() -> str:
+    """The version of the install this module belongs to.
+
+    The fork ships as ``obsidian-wiki-plus``; a checkout installed under
+    upstream's name is still this code. Asking importlib.metadata only for
+    ``obsidian-wiki`` is what made every git install report ``0.0.0+dev``.
+    """
+    for name in ("obsidian-wiki-plus", "obsidian-wiki"):
+        try:
+            return version(name)
+        except PackageNotFoundError:
+            continue
+    from obsidian_wiki._version import __version__ as source_version
+
+    return source_version
+
+
+__version__ = _installed_version()
 
 def __getattr__(name: str):
     # Imported lazily so `obsidian_wiki.__version__` stays cheap and the CLI

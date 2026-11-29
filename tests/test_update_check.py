@@ -92,3 +92,81 @@ def test_upgrade_refreshes_only_agents_setup_installed(tmp_path: Path, monkeypat
     assert out.out == ""  # stdout stays clean for --json callers
     assert "refreshed skills in 1 agent dir(s)" in out.err
 
+
+
+# ── the fork's own upgrade path (2026-11-30: the notice sent plus users back to upstream) ──
+
+
+def _fake_urlopen(payload: dict, seen: list[str]):
+    class _Resp:
+        def read(self) -> bytes:
+            return json.dumps(payload).encode("utf-8")
+
+        def __enter__(self) -> "_Resp":
+            return self
+
+        def __exit__(self, *exc_info) -> bool:
+            return False
+
+    def opener(req, timeout=None):  # noqa: ANN001 - mirrors urlopen's signature
+        seen.append(req.full_url)
+        return _Resp()
+
+    return opener
+
+
+def test_update_source_is_the_fork_not_pypi() -> None:
+    assert "GFX-NN/obsidian-wiki-plus" in update_check.RELEASES_URL
+    assert "pypi.org" not in update_check.RELEASES_URL
+    assert "pipx upgrade obsidian-wiki" not in update_check.UPGRADE_HINT
+    assert "GFX-NN/obsidian-wiki-plus" in update_check.UPGRADE_HINT
+
+
+def test_the_notice_names_the_fork_and_its_install_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.delenv("OBSIDIAN_WIKI_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.setattr(update_check, "_fetch_latest", lambda: "2026.12.1")
+
+    line = update_check.notice("2026.11.9", tmp_path / "c.json")
+
+    assert "2026.12.1" in line and "2026.11.9" in line
+    assert "obsidian-wiki-plus 2026.12.1" in line
+    # Nothing in the line may send a plus install back to upstream's package.
+    assert "pipx upgrade obsidian-wiki" not in line
+    assert "pypi.org" not in line
+    assert "git+https://github.com/GFX-NN/obsidian-wiki-plus.git" in line
+
+
+@pytest.mark.parametrize("current", ["0.0.0+dev", "0.1.dev449+g63750dbbc"])
+def test_a_dev_build_is_never_told_to_upgrade(
+    current: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.delenv("OBSIDIAN_WIKI_NO_UPDATE_CHECK", raising=False)
+    calls: list[int] = []
+
+    def fetch() -> str:
+        calls.append(1)
+        return "2026.12.1"
+
+    monkeypatch.setattr(update_check, "_fetch_latest", fetch)
+
+    assert update_check.notice(current, tmp_path / "c.json") == ""
+    assert calls == []  # no network call at all: there is nothing to compare against
+
+
+def test_release_lookup_reads_the_tag_and_drops_the_v(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[str] = []
+    monkeypatch.setattr(update_check.urllib.request, "urlopen", _fake_urlopen({"tag_name": "v2026.12.1"}, seen))
+
+    assert update_check._fetch_latest() == "2026.12.1"
+    assert seen == [update_check.RELEASES_URL]
+
+
+def test_a_repo_without_releases_is_silent(monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_release(req, timeout=None):  # noqa: ANN001
+        raise update_check.urllib.error.HTTPError(req.full_url, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(update_check.urllib.request, "urlopen", no_release)
+
+    assert update_check._fetch_latest() == ""

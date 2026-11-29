@@ -3658,7 +3658,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     uc = sub.add_parser(
         "update-check",
-        help="print one line if a newer obsidian-wiki is on PyPI (checked at most daily)",
+        help="print one line if GFX-NN/obsidian-wiki-plus has a newer release (checked at most daily)",
     )
     uc.set_defaults(func=cmd_update_check)
 

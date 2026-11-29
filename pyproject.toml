@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling", "hatch-vcs"]
+requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
@@ -62,10 +62,15 @@ obsidian-wiki = "obsidian_wiki.cli:main"
 [dependency-groups]
 dev = ["pytest"]
 
-# Version is derived from the git tag (CalVer, e.g. v2026.05.2 -> 2026.5.2),
-# matching the repo's release tags. Tagging a release is the version bump.
+# Version lives in obsidian_wiki/_version.py — one line, no git state needed.
+#
+# It used to come from the tag (`hatch-vcs`), which is right for upstream but
+# wrong for this fork: GFX-NN/obsidian-wiki-plus carries no tags, so every
+# `pip install "git+https://…"` built a wheel whose version setuptools-scm
+# guessed from commit distance (0.1.dev449+g63750db) while the CLI printed
+# 0.0.0+dev. tests/test_version.py pins the file to the newest tag.
 [tool.hatch.version]
-source = "vcs"
+path = "obsidian_wiki/_version.py"
 
 # ── Build configuration ──────────────────────────────────────────────────────
 # The Python package is just the thin CLI in obsidian_wiki/. The actual product
